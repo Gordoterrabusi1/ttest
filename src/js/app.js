@@ -473,150 +473,177 @@ function renderItemDetailUI(data) {
 
   const isDarkMode = document.documentElement.classList.contains('dark');
 
-  const summaryBlock = (value, caption, accent) => `
-    <div class="text-right">
-      <p class="text-4xl font-bold ${accent}">${fmtInt(value)}</p>
-      <p class="mt-1 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">${caption}</p>
+  // Función auxiliar para tarjetas de resumen
+  const summaryCardLight = (value, caption) => `
+    <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+      <div class="text-right">
+        <p class="text-3xl font-bold text-slate-900">${fmtInt(value)}</p>
+        <p class="mt-1 text-xs font-semibold uppercase tracking-wider text-slate-500">${caption}</p>
+      </div>
     </div>`;
 
+  // Función auxiliar para construir celdas de color
+  const buildColourCell = (col, swatchStyle) => {
+    const safe = esc(col);
+    return `
+      <div class="flex items-center gap-2">
+        <span class="w-4 h-4 rounded-full border border-slate-300" style="${swatchStyle}"></span>
+        <span class="font-medium">${safe}</span>
+      </div>`;
+  };
+
+  // Función auxiliar para construir sección de tabla
   const tableSection = (sideLabel, sideKey) => {
     const isActive = STATE.currentSide === sideKey;
     const totalsBySize = Object.fromEntries(sizes.map(sz => [sz, 0]));
     let grandTotal = 0;
     const emptyState = !colors.length || !sizes.length;
 
-    const tableTheme = isDarkMode
-      ? {
-          containerClass: `overflow-hidden rounded-3xl border ${isActive ? 'border-blue-500/40 shadow-2xl shadow-blue-500/20' : 'border-slate-700/80 shadow-lg shadow-black/40'} bg-slate-900/80`,
-          tableClass: 'w-full text-sm',
-          headerBgClass: 'bg-slate-50 dark:bg-slate-900/40',
-          headerColourClass: 'px-4 py-3 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider',
-          headerSizeClass: 'px-2 py-3 text-center text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider',
-          headerTotalClass: 'px-4 py-3 text-center text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider',
-          bodyDivideClass: 'divide-y divide-slate-200 dark:divide-slate-700',
-          bodyCellClass: 'px-2 py-2 text-center',
-          qtyInputClass: 'qty-input w-20 text-center bg-slate-100 dark:bg-slate-900 border border-transparent rounded-md px-2 py-2 text-sm font-semibold text-slate-700 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent',
-          colourCellWrapperClass: 'px-4 py-3 font-medium text-slate-800 dark:text-slate-100',
-          rowTotalClass: 'px-4 py-3 text-center font-bold text-slate-800 dark:text-slate-100 row-total',
-          colTotalClass: 'px-2 py-3 text-center text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-200 col-total',
-          totalsLabelClass: 'px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400',
-          grandTotalClass: 'px-4 py-3 text-center text-sm font-extrabold text-slate-900 dark:text-slate-100 grand-total',
-          emptyStateClass: 'px-6 py-10 text-center text-sm font-medium text-slate-500 dark:text-slate-400',
-          footerBgClass: 'bg-slate-50 dark:bg-slate-900/40',
-          summaryTotalNumberClass: 'text-slate-100'
-        }
-      : {
-          containerClass: `overflow-hidden rounded-2xl border ${isActive ? 'border-blue-200 shadow-xl shadow-blue-100/60' : 'border-slate-200 shadow-md'} bg-white`,
-          tableClass: 'w-full text-sm text-left',
-          headerBgClass: 'bg-slate-50',
-          headerColourClass: 'px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider',
-          headerSizeClass: 'px-2 py-3 text-center text-xs font-semibold text-slate-600 uppercase tracking-wider',
-          headerTotalClass: 'px-4 py-3 text-center text-xs font-semibold text-slate-600 uppercase tracking-wider',
-          bodyDivideClass: 'divide-y divide-slate-200',
-          bodyCellClass: 'px-2 py-2 text-center',
-          qtyInputClass: 'qty-input w-20 text-center bg-slate-100 border border-transparent rounded-md px-2 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent',
-          colourCellWrapperClass: 'px-4 py-3 font-medium text-slate-900',
-          rowTotalClass: 'px-4 py-3 text-center font-bold text-slate-900 row-total',
-          colTotalClass: 'px-2 py-3 text-center text-xs font-semibold uppercase tracking-wider text-slate-700 col-total',
-          totalsLabelClass: 'px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-600',
-          grandTotalClass: 'px-4 py-3 text-center text-sm font-extrabold text-slate-900 grand-total',
-          emptyStateClass: 'px-6 py-10 text-center text-sm font-medium text-slate-600',
-          footerBgClass: 'bg-slate-50',
-          summaryTotalNumberClass: 'text-slate-900'
-        };
+    if (emptyState) {
+      return `
+        <div class="bg-white rounded-xl border border-slate-200 p-6 text-center">
+          <p class="text-slate-600">Sin colores o talles configurados para este artículo.</p>
+        </div>`;
+    }
 
-    const buildColourCell = (col, swatchStyle) => {
-      const safe = esc(col);
-      
-    const localBtnClass = STATE.currentSide === 'local'
-      ? 'bg-white text-slate-900 font-semibold shadow-md'
-      : 'text-slate-500 font-medium hover:bg-white/80';
-    const onlineBtnClass = STATE.currentSide === 'online'
-      ? 'bg-white text-slate-900 font-semibold shadow-md'
-      : 'text-slate-500 font-medium hover:bg-white/80';
+    const bodyRows = colors.map(col => {
+      let rowTotal = 0;
+      const swatchStyle = buildColourSwatchStyle(col);
+      const sizeCells = sizes.map(sz => {
+        const val = +(q?.[col]?.[sz]?.[sideKey] || 0);
+        rowTotal += val;
+        totalsBySize[sz] = (totalsBySize[sz] || 0) + val;
+        return `<td class="px-2 py-2 text-center"><input class="qty-input w-20 text-center bg-slate-100 border border-transparent rounded-md px-2 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" type="number" min="0" step="1" value="${val}" data-colour="${esc(col)}" data-size="${esc(sz)}" data-side="${sideKey}"></td>`;
+      }).join('');
+      grandTotal += rowTotal;
+      return `
+        <tr>
+          <td class="px-4 py-3 font-medium text-slate-900">
+            ${buildColourCell(col, swatchStyle)}
+          </td>
+          ${sizeCells}
+          <td class="px-4 py-3 text-center font-bold text-slate-900 row-total">${fmtInt(rowTotal)}</td>
+        </tr>`;
+    }).join('');
 
-    modalMarkup = `
-      <div class="detail-modal-wrapper detail-modal-wrapper--light">
-        <div class="detail-modal-card max-w-3xl w-full">
-          <div class="bg-white rounded-[26px] shadow-xl shadow-blue-100/40 border border-slate-200 overflow-hidden">
-            <header class="px-5 py-4 border-b border-slate-200 bg-white flex flex-wrap items-start justify-between gap-4">
-              <div class="space-y-2 min-w-[220px]">
-                <div class="flex flex-wrap items-center gap-3">
-                  <h2 class="text-2xl font-bold text-slate-900">${esc(name)}</h2>
-                  ${labelBadge}
+    const footerRow = `
+      <tr class="bg-slate-50">
+        <td class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-600">Total</td>
+        ${sizes.map(sz => `<td class="px-2 py-3 text-center text-xs font-semibold uppercase tracking-wider text-slate-700 col-total" data-size="${esc(sz)}">${fmtInt(totalsBySize[sz] || 0)}</td>`).join('')}
+        <td class="px-4 py-3 text-center text-sm font-extrabold text-slate-900 grand-total">${fmtInt(grandTotal)}</td>
+      </tr>`;
+
+    return `
+      <div class="table-section overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-md" data-side="${sideKey}">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-slate-50">
+            <tr>
+              <th class="px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Color</th>
+              ${sizes.map(sz => `<th class="px-2 py-3 text-center text-xs font-semibold text-slate-600 uppercase tracking-wider">${esc(sz)}</th>`).join('')}
+              <th class="px-4 py-3 text-center text-xs font-semibold text-slate-600 uppercase tracking-wider">Total</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            ${bodyRows}
+          </tbody>
+          <tfoot>
+            ${footerRow}
+          </tfoot>
+        </table>
+      </div>`;
+  };
+
+  // Crear sección principal
+  const mainSection = tableSection(STATE.currentSide === 'local' ? 'Local' : 'Online', STATE.currentSide);
+
+  const localBtnClass = STATE.currentSide === 'local'
+    ? 'bg-white text-slate-900 font-semibold shadow-md'
+    : 'text-slate-500 font-medium hover:bg-white/80';
+  const onlineBtnClass = STATE.currentSide === 'online'
+    ? 'bg-white text-slate-900 font-semibold shadow-md'
+    : 'text-slate-500 font-medium hover:bg-white/80';
+
+  const modalMarkup = `
+    <div class="detail-modal-wrapper detail-modal-wrapper--light">
+      <div class="detail-modal-card max-w-3xl w-full">
+        <div class="bg-white rounded-[26px] shadow-xl shadow-blue-100/40 border border-slate-200 overflow-hidden">
+          <header class="px-5 py-4 border-b border-slate-200 bg-white flex flex-wrap items-start justify-between gap-4">
+            <div class="space-y-2 min-w-[220px]">
+              <div class="flex flex-wrap items-center gap-3">
+                <h2 class="text-2xl font-bold text-slate-900">${esc(name)}</h2>
+                ${labelBadge}
+              </div>
+              <div class="flex flex-wrap items-center gap-3 text-sm">
+                ${code ? `<span class="px-3 py-1 font-semibold text-slate-600 bg-slate-100 border border-slate-200 rounded-lg shadow-sm">ART: <span class="font-mono font-bold text-slate-800">${esc(code)}</span></span>` : ''}
+                ${corte ? `<span class="px-3 py-1 font-semibold text-slate-600 bg-slate-100 border border-slate-200 rounded-lg shadow-sm">Corte: <span class="font-mono font-bold text-slate-800">${esc(corte)}</span></span>` : ''}
+              </div>
+            </div>
+            <div class="flex flex-col items-end gap-3">
+              <div class="grid grid-cols-2 gap-5 text-right">
+                <div>
+                  <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Stock Local</p>
+                  <p class="text-4xl font-bold text-blue-600">${fmtInt(totals.local)}</p>
                 </div>
-                <div class="flex flex-wrap items-center gap-3 text-sm">
-                  ${code ? `<span class="px-3 py-1 font-semibold text-slate-600 bg-slate-100 border border-slate-200 rounded-lg shadow-sm">ART: <span class="font-mono font-bold text-slate-800">${esc(code)}</span></span>` : ''}
-                  ${corte ? `<span class="px-3 py-1 font-semibold text-slate-600 bg-slate-100 border border-slate-200 rounded-lg shadow-sm">Corte: <span class="font-mono font-bold text-slate-800">${esc(corte)}</span></span>` : ''}
+                <div>
+                  <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Stock Online</p>
+                  <p class="text-4xl font-bold text-violet-500">${fmtInt(totals.online)}</p>
                 </div>
               </div>
-              <div class="flex flex-col items-end gap-3">
-                <div class="grid grid-cols-2 gap-5 text-right">
-                  <div>
-                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Stock Local</p>
-                    <p class="text-4xl font-bold text-blue-600">${fmtInt(totals.local)}</p>
-                  </div>
-                  <div>
-                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Stock Online</p>
-                    <p class="text-4xl font-bold text-violet-500">${fmtInt(totals.online)}</p>
-                  </div>
-                </div>
-                <button class="detail-modal-close shrink-0 p-2 rounded-full text-slate-400 hover:bg-slate-200 hover:text-slate-600 transition" id="btn-close-item" aria-label="Cerrar detalle">
-                  <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
-                </button>
-              </div>
-            </header>
-
-            <main class="px-6 py-6 bg-blue-50 space-y-6">
-              <div class="flex justify-center">
-                <div class="bg-white/70 backdrop-blur-sm p-1 rounded-full flex space-x-1 border border-slate-200">
-                  <button type="button" class="py-2 px-8 rounded-full text-sm transition-all ${localBtnClass}" data-detail-side="local">Local</button>
-                  <button type="button" class="py-2 px-8 rounded-full text-sm transition-all ${onlineBtnClass}" data-detail-side="online">Online</button>
-                </div>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
-                ${summaryCardLight(totals.local, 'Stock Local')}
-                ${summaryCardLight(totals.online, 'Stock Online')}
-                ${summaryCardLight(totalGeneral, 'Stock Total')}
-              </div>
-
-              <div class="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-                <div class="space-y-6">
-                  ${mainSection}
-                </div>
-                <aside class="space-y-6 ${STATE.currentSide !== 'local' ? 'hidden' : ''}">
-                  <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-md">
-                    <h3 class="text-sm font-semibold text-slate-500 mb-3 uppercase tracking-wider">Stock Surtido</h3>
-                    <div class="flex items-center justify-between gap-4">
-                      <p class="font-medium text-slate-700">Cantidad disponible (Local)</p>
-                      <input type="number" id="surtidos-local" min="0" step="1" value="${surt}" class="w-24 text-center font-bold text-slate-900 bg-white border border-slate-300 rounded-md py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    </div>
-                  </div>
-                </aside>
-              </div>
-            </main>
-
-            <footer class="bg-slate-50 px-6 py-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200">
-              <button class="flex items-center gap-2 text-sm font-medium text-red-500 hover:text-red-700 hover:bg-red-50 px-3 py-2 rounded-lg transition" id="btn-delete-item">
-                <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm4 0a1 1 0 012 0v6a1 1 0 11-2 0V8z" clip-rule="evenodd" /></svg>
-                Eliminar artículo
+              <button class="detail-modal-close shrink-0 p-2 rounded-full text-slate-400 hover:bg-slate-200 hover:text-slate-600 transition" id="btn-close-item" aria-label="Cerrar detalle">
+                <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
               </button>
-              <div class="flex items-center gap-3">
-                <button class="px-4 py-2 text-sm font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg shadow-sm hover:bg-slate-100 transition" id="btn-withdraw">Retirar</button>
-                <button class="px-5 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg shadow-sm hover:bg-blue-700 transition" id="btn-save-item">Guardar cambios</button>
+            </div>
+          </header>
+
+          <main class="px-6 py-6 bg-blue-50 space-y-6">
+            <div class="flex justify-center">
+              <div class="bg-white/70 backdrop-blur-sm p-1 rounded-full flex space-x-1 border border-slate-200">
+                <button type="button" class="py-2 px-8 rounded-full text-sm transition-all ${localBtnClass}" data-detail-side="local">Local</button>
+                <button type="button" class="py-2 px-8 rounded-full text-sm transition-all ${onlineBtnClass}" data-detail-side="online">Online</button>
               </div>
-            </footer>
-          </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+              ${summaryCardLight(totals.local, 'Stock Local')}
+              ${summaryCardLight(totals.online, 'Stock Online')}
+              ${summaryCardLight(totalGeneral, 'Stock Total')}
+            </div>
+
+            <div class="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+              <div class="space-y-6">
+                ${mainSection}
+              </div>
+              <aside class="space-y-6 ${STATE.currentSide !== 'local' ? 'hidden' : ''}">
+                <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-md">
+                  <h3 class="text-sm font-semibold text-slate-500 mb-3 uppercase tracking-wider">Stock Surtido</h3>
+                  <div class="flex items-center justify-between gap-4">
+                    <p class="font-medium text-slate-700">Cantidad disponible (Local)</p>
+                    <input type="number" id="surtidos-local" min="0" step="1" value="${surt}" class="w-24 text-center font-bold text-slate-900 bg-white border border-slate-300 rounded-md py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  </div>
+                </div>
+              </aside>
+            </div>
+          </main>
+
+          <footer class="bg-slate-50 px-6 py-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200">
+            <button class="flex items-center gap-2 text-sm font-medium text-red-500 hover:text-red-700 hover:bg-red-50 px-3 py-2 rounded-lg transition" id="btn-delete-item">
+              <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm4 0a1 1 0 012 0v6a1 1 0 11-2 0V8z" clip-rule="evenodd" /></svg>
+              Eliminar artículo
+            </button>
+            <div class="flex items-center gap-3">
+              <button class="px-4 py-2 text-sm font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg shadow-sm hover:bg-slate-100 transition" id="btn-withdraw">Retirar</button>
+              <button class="px-5 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg shadow-sm hover:bg-blue-700 transition" id="btn-save-item">Guardar cambios</button>
+            </div>
+          </footer>
         </div>
       </div>
-    `;
-  }
+    </div>`;
 
   ELS.modalBody.innerHTML = modalMarkup;
   try { ELS.modalBody.dataset.ready = '1'; } catch {}
   ELS.modalBody.classList.toggle('light-article-detail', !isDarkMode);
 
+  // Bind event listeners
   byId('btn-save-item').onclick   = () => saveItemChanges(itemId);
   byId('btn-delete-item').onclick = () => deleteItem(itemId);
   byId('btn-close-item').onclick  = () => ELS.modal.classList.add('hidden');
@@ -642,7 +669,7 @@ function renderItemDetailUI(data) {
 
   ELS.modal?.classList.remove('hidden');
 }
-}
+
 
 /* Cambio de lado en el segmentado */
 function setSide(which) {
