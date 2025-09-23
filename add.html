@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Registrar artículo · Inventario Páez</title>
+  <script>
+    (function () {
+      try {
+        var root = document.documentElement;
+        var stored = localStorage.getItem('theme');
+        var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = stored === 'dark' || (!stored && prefersDark) ? 'dark' : 'light';
+        if (theme === 'dark') {
+          root.classList.add('dark');
+        } else {
+          root.classList.remove('dark');
+        }
+        root.dataset.theme = theme;
+        root.style.colorScheme = theme;
+      } catch (err) {}
+    })();
+  </script>
+  <script>
+    window.tailwind = window.tailwind || {};
+    tailwind.config = { darkMode: 'class' };
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  </style>
+  <link rel="stylesheet" href="/src/css/styles.css" />
+  <link rel="stylesheet" href="/src/css/mobile.css" media="all" />
+</head>
+<body class="bg-[#E8F1FF] text-slate-900 dark:bg-slate-900 dark:text-slate-100 min-h-screen">
+  <div class="min-h-screen flex flex-col">
+    <header class="sticky top-0 z-40 bg-[#E8F1FF]/80 backdrop-blur-md border-b border-white/60 dark:bg-slate-800/80 dark:border-slate-700 surface-header">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16">
+          <button id="btn-menu" type="button" class="flex items-center justify-center h-11 w-11 rounded-2xl transition surface-menu-toggle" aria-label="Abrir menú">
+            <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
+          </button>
+          <h1 class="brand-title text-lg sm:text-xl font-bold"><a href="/">Inventario Páez</a></h1>
+          <div class="h-11 w-11"></div>
+        </div>
+      </div>
+    </header>
+
+    <nav id="drawer" class="fixed top-0 left-0 h-full w-72 bg-white shadow-xl border-r border-slate-100 dark:bg-slate-800 dark:border-slate-700 z-50 hidden surface-menu" aria-label="Navegación">
+      <div class="flex flex-col h-full">
+        <div class="flex items-center justify-between p-4 border-b border-slate-200 dark:border-slate-700">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-800">Inventario</p>
+            <h2 class="text-lg font-bold text-slate-800 dark:text-slate-200">Panel principal</h2>
+          </div>
+          <button id="btn-close-drawer" type="button" class="p-2 rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-800 dark:hover:bg-slate-700" aria-label="Cerrar menú">
+            <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+          </button>
+        </div>
+        <div class="flex-1 overflow-y-auto p-4 space-y-2">
+          <a href="/" data-section="home" class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium menu-link">
+            <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h7.5" /></svg>
+            <span>Inicio</span>
+          </a>
+          <a href="#" data-action="history" data-section="history" class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium menu-link">
+            <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            <span>Historial</span>
+          </a>
+          <a href="/weekly.html" data-section="weekly" class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium menu-link">
+            <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h8m-8 5h8m-8 5h8M5 5v14a2 2 0 002 2h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2z" /></svg>
+            <span>Lista semanal</span>
+          </a>
+          <a href="/add.html" data-section="add" class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium menu-link menu-link-active">
+            <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+            <span>Registrar artículo</span>
+          </a>
+          <a href="#" data-action="export" class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium menu-link">
+            <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M7.5 12l4.5 4.5m0 0l4.5-4.5m-4.5 4.5V3" /></svg>
+            <span>Exportar a Sheets</span>
+          </a>
+        </div>
+        <div class="p-4 border-t border-slate-200 dark:border-slate-700 space-y-4">
+          <div class="flex items-center justify-between">
+            <button id="mode-display" type="button" class="flex items-center gap-3 font-medium surface-mode-toggle">
+              <span class="relative inline-flex">
+                <svg id="icon-mode-sun" class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.95-4.243l-1.591 1.591M5.25 12H3m4.243-4.95l-1.591-1.591M12 6a6 6 0 100 12 6 6 0 000-12z"/></svg>
+                <svg id="icon-mode-moon" class="hidden w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"/></svg>
+              </span>
+              <span id="mode-label">Modo Claro</span>
+            </button>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" id="mode-toggle" class="sr-only peer">
+              <span class="w-11 h-6 rounded-full bg-slate-200 shadow-inner peer-checked:bg-blue-600 dark:bg-slate-600 dark:peer-checked:bg-blue-500 after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-full"></span>
+            </label>
+          </div>
+          <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium menu-link">
+            <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" /></svg>
+            <span class="font-medium">Cerrar sesión</span>
+          </a>
+        </div>
+      </div>
+    </nav>
+    <div id="backdrop" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-40 hidden" aria-hidden="true"></div>
+
+    <main class="flex-1 w-full">
+      <div class="add-wrapper">
+        <header class="add-heading">
+          <span class="add-heading-overline">Alta de artículos</span>
+          <h1 class="add-heading-title">Registrar nuevo artículo</h1>
+          <p class="add-heading-sub">Completá los datos básicos, definí las variantes y cargá las cantidades iniciales para cada canal.</p>
+        </header>
+
+        <form id="add-form" class="add-card">
+          <div class="add-card-body">
+            <section class="add-section">
+              <div class="add-section-head">
+                <span class="add-section-step">1</span>
+                <div>
+                  <h2 class="add-section-title">Información básica</h2>
+                  <p class="add-section-sub">Datos principales para identificar el producto.</p>
+                </div>
+              </div>
+              <div class="add-fields-grid">
+                <div class="add-field add-field-full">
+                  <label for="name" class="add-label">Nombre del artículo *</label>
+                  <input id="name" type="text" required class="add-input" autocomplete="off" />
+                </div>
+                <div class="add-field">
+                  <label for="code" class="add-label">Código del artículo (ART) *</label>
+                  <input id="code" type="text" inputmode="numeric" pattern="[0-9]*" required class="add-input" autocomplete="off" />
+                </div>
+                <div class="add-field">
+                  <label for="corte" class="add-label">Corte (opcional)</label>
+                  <input id="corte" type="text" inputmode="numeric" pattern="[0-9]*" class="add-input" autocomplete="off" />
+                </div>
+                <div class="add-field">
+                  <label for="labelInput" class="add-label">Etiqueta (sector)</label>
+                  <select id="labelInput" class="add-select">
+                    <option value="NUEVO">NUEVO</option>
+                    <option value="STOCK" selected>STOCK</option>
+                    <option value="REPOSICION">REPOSICION</option>
+                  </select>
+                </div>
+                <div class="add-field">
+                  <label for="surtidos" class="add-label">Cantidad de surtidos (opcional)</label>
+                  <input id="surtidos" type="number" min="0" step="1" class="add-input" value="" />
+                </div>
+              </div>
+            </section>
+
+            <section class="add-section">
+              <div class="add-section-head">
+                <span class="add-section-step">2</span>
+                <div>
+                  <h2 class="add-section-title">Configuración de variantes</h2>
+                  <p class="add-section-sub">Indicá los colores y talles disponibles y elegí el modo de carga.</p>
+                </div>
+              </div>
+              <div class="add-variants-grid">
+                <div class="add-field-group">
+                  <label for="colours" class="add-label">Colores *</label>
+                  <input id="colours" type="text" placeholder="Rojo, Verde, Azul" class="add-input" autocomplete="off" />
+                  <p class="add-help">Separá cada color con una coma. Se normalizan a mayúsculas automáticamente.</p>
+                </div>
+                <div class="add-field-group">
+                  <label for="sizes" class="add-label">Talles *</label>
+                  <input id="sizes" type="text" placeholder="S, M, L" class="add-input" autocomplete="off" />
+                  <div class="add-shortcuts">
+                    <span class="add-shortcuts-label">Atajos</span>
+                    <button type="button" class="add-chip" data-sizes="S,M,L">S, M, L</button>
+                    <button type="button" class="add-chip" data-sizes="24,26,28,30,32">24-32</button>
+                    <button type="button" class="add-chip" data-sizes="40,42,44,46,48">40-48</button>
+                    <button type="button" class="add-chip" data-sizes="XS,S,M,L,XL">XS-XL</button>
+                  </div>
+                </div>
+              </div>
+              <div class="add-mode-toggle" role="radiogroup" aria-label="Modo de registro">
+                <label class="add-mode-option">
+                  <input type="radio" name="mode" value="auto" checked />
+                  <span class="add-mode-content">
+                    <span class="add-mode-title">Automático</span>
+                    <span class="add-mode-sub">Distribuye automáticamente entre Local y Online (múltiplos de 5).</span>
+                  </span>
+                </label>
+                <label class="add-mode-option">
+                  <input type="radio" name="mode" value="manual" />
+                  <span class="add-mode-content">
+                    <span class="add-mode-title">Manual</span>
+                    <span class="add-mode-sub">Ingresá cantidades exactas para cada canal y combinación.</span>
+                  </span>
+                </label>
+              </div>
+            </section>
+
+            <section class="add-section">
+              <div class="add-section-head">
+                <span class="add-section-step">3</span>
+                <div>
+                  <h2 class="add-section-title">Cantidades iniciales</h2>
+                  <p class="add-section-sub">Generá la tabla según el modo seleccionado y completá los valores iniciales.</p>
+                </div>
+              </div>
+              <div class="add-actions-row">
+                <button type="button" id="generate-table" class="add-btn add-btn-primary">
+                  <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+                  Generar tabla
+                </button>
+                <p class="add-actions-help">Podés editar los valores tantas veces como necesites antes de guardar.</p>
+              </div>
+              <div id="tables-container" class="add-dynamic"></div>
+            </section>
+          </div>
+          <div class="add-card-footer">
+            <button type="button" id="clear-form" class="add-btn add-btn-muted">Limpiar</button>
+            <button type="submit" class="add-btn add-btn-strong">Guardar artículo</button>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <script src="/src/js/ui.js"></script>
+  <script src="/src/js/add.js"></script>
+</body>
+</html>

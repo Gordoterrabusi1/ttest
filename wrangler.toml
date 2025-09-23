@@ -1,0 +1,13 @@
+name = "inventario-paez"
+compatibility_date = "2025-01-01"
+pages_build_output_dir = "."  # Directorio estático para Pages (raíz del repo)
+
+# Vincula la base D1 al nombre INVENTARIO_DB (el código usa ese binding)
+[[d1_databases]]
+binding = "inventario_paez"
+database_name = "inventario_paez"   # lo completamos en el paso 4
+database_id = "4e7fbffd-76f1-4d2a-a847-5e3566ecb353"     # lo completamos en el paso 4
+
+[vars]
+SHEETS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxxGYudvqO-mpdJ3H-ZSJ_mt8b2Y9ZpvUdSgjvoEKiYfOI3J-99ppuiUOwpdGhWba854A/exec" # pega tu URL
+SHEETS_SECRET = "938DI2J81SJUVVMWN" # la misma que pusiste en Apps Script
