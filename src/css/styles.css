@@ -4432,3 +4432,10 @@ html.dark .modal-btn-delete:hover {
     justify-content: flex-end;
   }
 }
+
+/* ⇒   Mata cualquier borde que venga de Tailwind  */
+.modal-card,
+.detail-modal-card {
+  border: none !important;          /* quita el borde */
+  border-color: transparent !important;
+}
