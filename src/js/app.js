@@ -460,47 +460,33 @@ function renderItemDetailUI(data) {
   const sideTotal = totals[currentSide];
   const showSurtidos = currentSide === 'local';
 
+  // Badge de etiqueta simplificado sin CSS inline problemático
   const normalizedLabel = String(label || '').trim().toUpperCase();
   const labelBadge = (() => {
     if (!normalizedLabel) return '';
-    const base = 'inline-flex items-center justify-center px-2 py-1 text-[11px] font-bold tracking-wide uppercase rounded-md shadow-sm';
-    let toneLight = 'bg-slate-800 text-slate-100';
-    let toneDark = 'bg-slate-200 text-slate-900';
+    let badgeClass = 'inline-flex items-center justify-center px-3 py-1 text-xs font-bold tracking-wide uppercase rounded-lg';
+    
     if (normalizedLabel === 'STOCK') {
-      toneLight = 'bg-blue-600 text-white';
-      toneDark = 'bg-blue-300 text-blue-900';
+      badgeClass += ' bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200';
     } else if (normalizedLabel === 'NUEVO') {
-      toneLight = 'bg-teal-500 text-white';
-      toneDark = 'bg-teal-300 text-teal-900';
+      badgeClass += ' bg-teal-100 text-teal-800 dark:bg-teal-900 dark:text-teal-200';
     } else if (normalizedLabel === 'REPOSICION' || normalizedLabel === 'REPOSICIÓN') {
-      toneLight = 'bg-amber-500 text-white';
-      toneDark = 'bg-amber-300 text-amber-900';
+      badgeClass += ' bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200';
+    } else {
+      badgeClass += ' bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200';
     }
-    return `
-      <span class="${base} light-mode-badge">${normalizedLabel}</span>
-      <span class="${base} dark-mode-badge">${normalizedLabel}</span>
-      <style>
-        .light-mode-badge { background-color: var(--badge-light-bg, ${toneLight.split(' ')[0].replace('bg-', '')}); color: var(--badge-light-text, ${toneLight.split(' ')[1].replace('text-', '')}); }
-        .dark-mode-badge { display: none; }
-        html.dark .light-mode-badge { display: none; }
-        html.dark .dark-mode-badge { display: inline-flex; background-color: var(--badge-dark-bg, ${toneDark.split(' ')[0].replace('bg-', '')}); color: var(--badge-dark-text, ${toneDark.split(' ')[1].replace('text-', '')}); }
-      </style>`;
+    
+    return `<span class="${badgeClass}">${esc(normalizedLabel)}</span>`;
   })();
 
+  // Detectar el modo actual
   const isDarkMode = document.documentElement.classList.contains('dark');
-
-  // Función para generar estilo swatch para color (con colores específicos para ambos modos)
-  function buildColourSwatchStyle(col) {
-    // Puedes añadir aquí mapeo de colores específicos para modo oscuro si quieres
-    // Por defecto usa lo mismo
-    return `background-color: ${col};`;
-  }
 
   const buildCurrentSideTable = () => {
     if (!colors.length || !sizes.length) {
       return `
-        <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-6 text-center">
-          <p class="text-slate-600 dark:text-slate-400">Sin colores o talles configurados para este artículo.</p>
+        <div class="bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 text-center">
+          <p class="text-gray-600 dark:text-gray-400">Sin colores o talles configurados para este artículo.</p>
         </div>`;
     }
 
@@ -514,44 +500,44 @@ function renderItemDetailUI(data) {
         const val = +(q?.[col]?.[sz]?.[currentSide] || 0);
         rowTotal += val;
         totalsBySize[sz] = (totalsBySize[sz] || 0) + val;
-        return `<td class="px-2 py-2 text-center">
-          <input class="qty-input w-16 text-center bg-slate-100 dark:bg-slate-900 border border-transparent rounded-md px-2 py-1 text-sm font-semibold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500" 
+        return `<td class="px-3 py-2 text-center">
+          <input class="qty-input w-16 text-center bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-md px-2 py-1 text-sm font-semibold text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500" 
                  type="number" min="0" step="1" value="${val}" 
                  data-colour="${esc(col)}" data-size="${esc(sz)}" data-side="${currentSide}">
         </td>`;
       }).join('');
       grandTotal += rowTotal;
       return `
-        <tr>
-          <td class="px-4 py-2 font-medium text-slate-900 dark:text-slate-100">
-            <div class="flex items-center gap-2">
-              <span class="w-4 h-4 rounded-full border border-slate-300 dark:border-slate-600" style="${swatchStyle}"></span>
+        <tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
+          <td class="px-4 py-3 font-medium text-gray-900 dark:text-gray-100">
+            <div class="flex items-center gap-3">
+              <span class="w-4 h-4 rounded-full border border-gray-300 dark:border-gray-600" style="${swatchStyle}"></span>
               <span>${esc(col)}</span>
             </div>
           </td>
           ${sizeCells}
-          <td class="px-4 py-2 text-center font-bold text-slate-900 dark:text-slate-100 row-total">${fmtInt(rowTotal)}</td>
+          <td class="px-4 py-3 text-center font-bold text-gray-900 dark:text-gray-100 row-total">${fmtInt(rowTotal)}</td>
         </tr>`;
     }).join('');
 
     const footerRow = `
-      <tr class="bg-slate-50 dark:bg-slate-900">
-        <td class="px-4 py-2 text-right text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">Total</td>
-        ${sizes.map(sz => `<td class="px-2 py-2 text-center text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-200 col-total" data-size="${esc(sz)}">${fmtInt(totalsBySize[sz] || 0)}</td>`).join('')}
-        <td class="px-4 py-2 text-center text-sm font-extrabold text-slate-900 dark:text-slate-100 grand-total">${fmtInt(grandTotal)}</td>
+      <tr class="bg-gray-100 dark:bg-gray-800">
+        <td class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-400">Total</td>
+        ${sizes.map(sz => `<td class="px-3 py-3 text-center text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300 col-total" data-size="${esc(sz)}">${fmtInt(totalsBySize[sz] || 0)}</td>`).join('')}
+        <td class="px-4 py-3 text-center text-sm font-extrabold text-gray-900 dark:text-gray-100 grand-total">${fmtInt(grandTotal)}</td>
       </tr>`;
 
     return `
-      <div class="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-md">
+      <div class="overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm">
         <table class="w-full text-sm">
-          <thead class="bg-slate-50 dark:bg-slate-900">
+          <thead class="bg-gray-100 dark:bg-gray-900">
             <tr>
-              <th class="px-4 py-2 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Color</th>
-              ${sizes.map(sz => `<th class="px-2 py-2 text-center text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">${esc(sz)}</th>`).join('')}
-              <th class="px-4 py-2 text-center text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Total</th>
+              <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Color</th>
+              ${sizes.map(sz => `<th class="px-3 py-3 text-center text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">${esc(sz)}</th>`).join('')}
+              <th class="px-4 py-3 text-center text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Total</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+          <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
             ${bodyRows}
           </tbody>
           <tfoot>
@@ -561,52 +547,42 @@ function renderItemDetailUI(data) {
       </div>`;
   };
 
-  // Aplicar colores azul u violeta según lado y modo, separados para claro y oscuro
-  const getSideColorClasses = (side) => {
-    if (side === 'local') {
-      return {
-        text: isDarkMode ? 'text-blue-400' : 'text-blue-600',
-      };
-    } else {
-      return {
-        text: isDarkMode ? 'text-violet-400' : 'text-violet-600',
-      };
-    }
-  };
-
-  const sideColorClass = getSideColorClasses(currentSide);
+  // Color del número principal según el lado
+  const sideColorClass = currentSide === 'local' 
+    ? 'text-blue-600 dark:text-blue-400' 
+    : 'text-purple-600 dark:text-purple-400';
 
   const modalMarkup = `
     <div class="max-w-2xl w-full mx-auto">
-      <div class="bg-white dark:bg-slate-800 rounded-3xl shadow-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+      <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
         <!-- Header -->
-        <header class="px-6 py-4 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 flex items-start justify-between gap-4">
+        <header class="px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 flex items-start justify-between gap-4">
           <div class="flex-1 min-w-0">
             <div class="flex items-center gap-3 mb-2">
-              <h2 class="text-xl font-bold text-slate-900 dark:text-slate-100 truncate">${esc(name)}</h2>
+              <h2 class="text-xl font-bold text-gray-900 dark:text-gray-100 truncate">${esc(name)}</h2>
               ${labelBadge}
             </div>
-            <div class="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
-              ${code ? `<span class="font-mono font-semibold">ART: ${esc(code)}</span>` : ''}
-              ${corte ? `<span class="font-mono font-semibold">Corte: ${esc(corte)}</span>` : ''}
+            <div class="flex items-center gap-3 text-sm">
+              ${code ? `<span class="font-mono font-semibold text-gray-600 dark:text-gray-400">ART: ${esc(code)}</span>` : ''}
+              ${corte ? `<span class="font-mono font-semibold text-gray-600 dark:text-gray-400">Corte: ${esc(corte)}</span>` : ''}
             </div>
           </div>
           
           <div class="text-right">
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Stock ${sideLabel}</p>
-            <p class="text-3xl font-bold ${sideColorClass.text}">${fmtInt(sideTotal)}</p>
+            <p class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Stock ${sideLabel}</p>
+            <p class="text-3xl font-bold ${sideColorClass}">${fmtInt(sideTotal)}</p>
           </div>
           
-          <button class="p-2 rounded-full text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-slate-600 dark:hover:text-slate-300 transition" id="btn-close-item" aria-label="Cerrar">
+          <button class="p-2 rounded-full text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700 hover:text-gray-600 dark:hover:text-gray-300 transition" id="btn-close-item" aria-label="Cerrar">
             <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
           </button>
         </header>
 
         <!-- Body -->
-        <div class="p-6 space-y-6">
+        <div class="p-6 space-y-6 bg-white dark:bg-gray-800">
           <!-- Tabla de cantidades -->
           <div class="space-y-4">
-            <h3 class="text-sm font-semibold text-slate-900 dark:text-slate-100 uppercase tracking-wider">
+            <h3 class="text-sm font-semibold text-gray-900 dark:text-gray-100 uppercase tracking-wider">
               Cantidades por Color y Talle (${sideLabel})
             </h3>
             ${buildCurrentSideTable()}
@@ -614,25 +590,25 @@ function renderItemDetailUI(data) {
 
           <!-- Surtidos solo para Local -->
           ${showSurtidos ? `
-          <div class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-4">
-            <h3 class="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-3 uppercase tracking-wider">Surtidos Local</h3>
+          <div class="bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl p-4">
+            <h3 class="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-3 uppercase tracking-wider">Surtidos Local</h3>
             <div class="flex items-center justify-between gap-4">
-              <p class="font-medium text-slate-700 dark:text-slate-300">Cantidad disponible</p>
+              <p class="font-medium text-gray-700 dark:text-gray-300">Cantidad disponible</p>
               <input type="number" id="surtidos-local" min="0" step="1" value="${surt}" 
-                     class="w-20 text-center font-bold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-md py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                     class="w-20 text-center font-bold text-gray-900 dark:text-gray-100 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-md py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
             </div>
           </div>` : ''}
         </div>
 
         <!-- Footer -->
-        <footer class="bg-slate-50 dark:bg-slate-900 px-6 py-4 flex items-center justify-between gap-3 border-t border-slate-200 dark:border-slate-700">
+        <footer class="bg-gray-50 dark:bg-gray-900 px-6 py-4 flex items-center justify-between gap-3 border-t border-gray-200 dark:border-gray-700">
           <button class="flex items-center gap-2 text-sm font-medium text-red-500 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-900/30 px-3 py-2 rounded-lg transition" id="btn-delete-item">
             <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm4 0a1 1 0 012 0v6a1 1 0 11-2 0V8z" clip-rule="evenodd" /></svg>
             Eliminar
           </button>
           <div class="flex items-center gap-3">
-            <button class="px-4 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg shadow-sm hover:bg-slate-100 dark:hover:bg-slate-700 transition" id="btn-withdraw">Retirar</button>
-            <button class="px-5 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg shadow-sm hover:bg-blue-700 transition" id="btn-save-item">Guardar cambios</button>
+            <button class="px-4 py-2 text-sm font-semibold text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm hover:bg-gray-100 dark:hover:bg-gray-700 transition" id="btn-withdraw">Retirar</button>
+            <button class="px-5 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm transition" id="btn-save-item">Guardar cambios</button>
           </div>
         </footer>
       </div>
@@ -641,7 +617,7 @@ function renderItemDetailUI(data) {
   ELS.modalBody.innerHTML = modalMarkup;
   try { ELS.modalBody.dataset.ready = '1'; } catch {}
 
-  // Eventos
+  // Event listeners
   byId('btn-save-item').onclick   = () => saveItemChanges(itemId);
   byId('btn-delete-item').onclick = () => deleteItem(itemId);
   byId('btn-close-item').onclick  = () => ELS.modal.classList.add('hidden');
@@ -661,6 +637,7 @@ function renderItemDetailUI(data) {
 
   ELS.modal?.classList.remove('hidden');
 }
+
 
 
 
