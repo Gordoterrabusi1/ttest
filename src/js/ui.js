@@ -79,32 +79,31 @@
   const root = document.documentElement;
   const body = document.body;
 
-  function applyTheme(theme) {
-    const isDark = theme === THEMES.dark;
-    if (isDark) {
-      root.classList.add('dark');
-      body?.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-      body?.classList.remove('dark');
-    }
-    if (root?.style) root.style.colorScheme = isDark ? 'dark' : 'light';
-    if (root) root.dataset.theme = isDark ? 'dark' : 'light';
-    if (body) {
-      body.dataset.theme = isDark ? 'dark' : 'light';
-      if (body.style) {
-        body.style.backgroundColor = '';
-        body.style.color = '';
-      }
-    }
-    if (modeToggle) modeToggle.checked = isDark;
-    if (modeLabel) modeLabel.textContent = isDark ? 'Modo Oscuro' : 'Modo Claro';
-    if (modeDisplay) modeDisplay.setAttribute('aria-pressed', String(isDark));
-    if (iconSun && iconMoon) {
-      iconSun.classList.toggle('hidden', isDark);
-      iconMoon.classList.toggle('hidden', !isDark);
+function applyTheme(theme) {
+  const isDark = theme === THEMES.dark;
+  if (isDark) {
+    root.classList.add('dark');
+  } else {
+    root.classList.remove('dark');
+  }
+  if (root?.style) root.style.colorScheme = isDark ? 'dark' : 'light';
+  if (root) root.dataset.theme = isDark ? 'dark' : 'light';
+  if (body) {
+    body.dataset.theme = isDark ? 'dark' : 'light';
+    if (body.style) {
+      body.style.backgroundColor = '';
+      body.style.color = '';
     }
   }
+  if (modeToggle) modeToggle.checked = isDark;
+  if (modeLabel) modeLabel.textContent = isDark ? 'Modo Oscuro' : 'Modo Claro';
+  if (modeDisplay) modeDisplay.setAttribute('aria-pressed', String(isDark));
+  if (iconSun && iconMoon) {
+    iconSun.classList.toggle('hidden', isDark);
+    iconMoon.classList.toggle('hidden', !isDark);
+  }
+}
+
 
   function storedTheme() {
     const stored = localStorage.getItem('theme');
