@@ -4439,3 +4439,11 @@ html.dark .modal-btn-delete:hover {
   border: none !important;          /* quita el borde */
   border-color: transparent !important;
 }
+
+/* --- quita borde residual del contenedor del modal --- */
+#modalBody {
+  border: none !important;
+}
+.dark #modalBody {
+  border: none !important;
+}
