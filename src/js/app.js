@@ -446,7 +446,7 @@ function renderItemDetailUI(data) {
   const q      = data?.quantities || {};
   const surt   = +(item?.surtidos_local || 0);
 
-  // Calcular totales por lado
+  // Totales por cada lado
   const totals = { local: 0, online: 0 };
   colors.forEach((col) => {
     sizes.forEach((sz) => {
@@ -454,28 +454,48 @@ function renderItemDetailUI(data) {
       totals.online += +(q?.[col]?.[sz]?.online || 0);
     });
   });
-  
-  // Solo mostrar datos del lado actual
+
   const currentSide = STATE.currentSide;
   const sideLabel = currentSide === 'local' ? 'LOCAL' : 'ONLINE';
   const sideTotal = totals[currentSide];
   const showSurtidos = currentSide === 'local';
 
-  // Badge de etiqueta
   const normalizedLabel = String(label || '').trim().toUpperCase();
   const labelBadge = (() => {
     if (!normalizedLabel) return '';
     const base = 'inline-flex items-center justify-center px-2 py-1 text-[11px] font-bold tracking-wide uppercase rounded-md shadow-sm';
-    let tone = 'bg-slate-800 text-slate-100';
-    if (normalizedLabel === 'STOCK') tone = 'bg-blue-600 text-white';
-    else if (normalizedLabel === 'NUEVO') tone = 'bg-teal-500 text-white';
-    else if (normalizedLabel === 'REPOSICION' || normalizedLabel === 'REPOSICIÓN') tone = 'bg-amber-500 text-white';
-    return `<span class="${base} ${tone}">${esc(normalizedLabel)}</span>`;
+    let toneLight = 'bg-slate-800 text-slate-100';
+    let toneDark = 'bg-slate-200 text-slate-900';
+    if (normalizedLabel === 'STOCK') {
+      toneLight = 'bg-blue-600 text-white';
+      toneDark = 'bg-blue-300 text-blue-900';
+    } else if (normalizedLabel === 'NUEVO') {
+      toneLight = 'bg-teal-500 text-white';
+      toneDark = 'bg-teal-300 text-teal-900';
+    } else if (normalizedLabel === 'REPOSICION' || normalizedLabel === 'REPOSICIÓN') {
+      toneLight = 'bg-amber-500 text-white';
+      toneDark = 'bg-amber-300 text-amber-900';
+    }
+    return `
+      <span class="${base} light-mode-badge">${normalizedLabel}</span>
+      <span class="${base} dark-mode-badge">${normalizedLabel}</span>
+      <style>
+        .light-mode-badge { background-color: var(--badge-light-bg, ${toneLight.split(' ')[0].replace('bg-', '')}); color: var(--badge-light-text, ${toneLight.split(' ')[1].replace('text-', '')}); }
+        .dark-mode-badge { display: none; }
+        html.dark .light-mode-badge { display: none; }
+        html.dark .dark-mode-badge { display: inline-flex; background-color: var(--badge-dark-bg, ${toneDark.split(' ')[0].replace('bg-', '')}); color: var(--badge-dark-text, ${toneDark.split(' ')[1].replace('text-', '')}); }
+      </style>`;
   })();
 
   const isDarkMode = document.documentElement.classList.contains('dark');
 
-  // Función para construir tabla del lado actual
+  // Función para generar estilo swatch para color (con colores específicos para ambos modos)
+  function buildColourSwatchStyle(col) {
+    // Puedes añadir aquí mapeo de colores específicos para modo oscuro si quieres
+    // Por defecto usa lo mismo
+    return `background-color: ${col};`;
+  }
+
   const buildCurrentSideTable = () => {
     if (!colors.length || !sizes.length) {
       return `
@@ -541,6 +561,21 @@ function renderItemDetailUI(data) {
       </div>`;
   };
 
+  // Aplicar colores azul u violeta según lado y modo, separados para claro y oscuro
+  const getSideColorClasses = (side) => {
+    if (side === 'local') {
+      return {
+        text: isDarkMode ? 'text-blue-400' : 'text-blue-600',
+      };
+    } else {
+      return {
+        text: isDarkMode ? 'text-violet-400' : 'text-violet-600',
+      };
+    }
+  };
+
+  const sideColorClass = getSideColorClasses(currentSide);
+
   const modalMarkup = `
     <div class="max-w-2xl w-full mx-auto">
       <div class="bg-white dark:bg-slate-800 rounded-3xl shadow-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
@@ -559,7 +594,7 @@ function renderItemDetailUI(data) {
           
           <div class="text-right">
             <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Stock ${sideLabel}</p>
-            <p class="text-3xl font-bold ${currentSide === 'local' ? 'text-blue-600' : 'text-purple-600'}">${fmtInt(sideTotal)}</p>
+            <p class="text-3xl font-bold ${sideColorClass.text}">${fmtInt(sideTotal)}</p>
           </div>
           
           <button class="p-2 rounded-full text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-slate-600 dark:hover:text-slate-300 transition" id="btn-close-item" aria-label="Cerrar">
@@ -577,7 +612,7 @@ function renderItemDetailUI(data) {
             ${buildCurrentSideTable()}
           </div>
 
-          <!-- Surtidos (solo para Local) -->
+          <!-- Surtidos solo para Local -->
           ${showSurtidos ? `
           <div class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-4">
             <h3 class="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-3 uppercase tracking-wider">Surtidos Local</h3>
@@ -591,7 +626,7 @@ function renderItemDetailUI(data) {
 
         <!-- Footer -->
         <footer class="bg-slate-50 dark:bg-slate-900 px-6 py-4 flex items-center justify-between gap-3 border-t border-slate-200 dark:border-slate-700">
-          <button class="flex items-center gap-2 text-sm font-medium text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-900/30 px-3 py-2 rounded-lg transition" id="btn-delete-item">
+          <button class="flex items-center gap-2 text-sm font-medium text-red-500 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-900/30 px-3 py-2 rounded-lg transition" id="btn-delete-item">
             <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm4 0a1 1 0 012 0v6a1 1 0 11-2 0V8z" clip-rule="evenodd" /></svg>
             Eliminar
           </button>
@@ -606,7 +641,7 @@ function renderItemDetailUI(data) {
   ELS.modalBody.innerHTML = modalMarkup;
   try { ELS.modalBody.dataset.ready = '1'; } catch {}
 
-  // Event listeners
+  // Eventos
   byId('btn-save-item').onclick   = () => saveItemChanges(itemId);
   byId('btn-delete-item').onclick = () => deleteItem(itemId);
   byId('btn-close-item').onclick  = () => ELS.modal.classList.add('hidden');
@@ -626,6 +661,7 @@ function renderItemDetailUI(data) {
 
   ELS.modal?.classList.remove('hidden');
 }
+
 
 
 
