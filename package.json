@@ -1,0 +1,75 @@
+{
+  "name": "inventario-paez",
+  "version": "2.0.0",
+  "description": "Sistema de gestión de inventario profesional con temas sincronizados y mejoras visuales",
+  "main": "index.html",
+  "scripts": {
+    "dev": "npx serve . -p 3000",
+    "build": "echo 'No build step required - static files ready for Cloudflare Pages'",
+    "test": "echo 'Tests not implemented yet'",
+    "lint:css": "npx stylelint 'src/css/**/*.css'",
+    "lint:js": "npx eslint 'src/js/**/*.js'",
+    "format": "npx prettier --write .",
+    "preview": "npx serve . -p 8080"
+  },
+  "keywords": [
+    "inventory",
+    "management",
+    "cloudflare-pages",
+    "responsive",
+    "dark-mode",
+    "javascript",
+    "css3",
+    "html5"
+  ],
+  "author": "Inventario Páez Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Gordoterrabusi1/ttest.git"
+  },
+  "homepage": "https://inventario-paez.pages.dev",
+  "bugs": {
+    "url": "https://github.com/Gordoterrabusi1/ttest/issues"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  },
+  "browserslist": [
+    "last 2 Chrome versions",
+    "last 2 Firefox versions",
+    "last 2 Safari versions",
+    "last 2 Edge versions",
+    "> 1%",
+    "not dead"
+  ],
+  "devDependencies": {
+    "eslint": "^8.0.0",
+    "prettier": "^3.0.0",
+    "serve": "^14.0.0",
+    "stylelint": "^15.0.0",
+    "stylelint-config-standard": "^34.0.0"
+  },
+  "dependencies": {},
+  "cloudflarePages": {
+    "buildCommand": "",
+    "buildOutputDirectory": ".",
+    "rootDirectory": ".",
+    "environmentVariables": {
+      "SHEETS_WEBAPP_URL": "Google Apps Script URL for exports",
+      "SHEETS_SECRET": "Shared secret for authentication"
+    }
+  },
+  "features": [
+    "🎨 Unified light/dark theme system",
+    "📱 Advanced responsive design",
+    "♿ Complete accessibility support",
+    "⚡ Optimized performance",
+    "🔒 Enhanced security",
+    "📊 Real-time inventory management",
+    "📋 Weekly list processing",
+    "📈 Export to Google Sheets",
+    "🔍 Advanced search and filtering",
+    "📱 Mobile-first design"
+  ]
+}

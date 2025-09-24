@@ -1,0 +1,537 @@
+/* ========================================================
+ * Inventario Páez - Estilos Móvil Mejorados  
+ * Optimización responsive con sistema unificado de temas
+ * ======================================================== */
+
+/* ==================== VARIABLES MÓVILES ==================== */
+:root {
+  /* Espaciado específico para móvil */
+  --pad-xs: 0.5rem;
+  --pad-sm: 0.75rem;
+  --pad-md: 1rem;
+
+  /* Dimensiones responsive */
+  --radius-mobile: 14px;
+  --shadow-mobile: 0 6px 24px rgba(0, 0, 0, 0.08);
+
+  /* Breakpoints para referencia */
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+}
+
+/* ==================== RESET MÓVIL ==================== */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  line-height: 1.35;
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Ubuntu, Cantarell, 'Noto Sans', Helvetica, Arial, sans-serif;
+  background-color: var(--bg-body);
+  color: var(--text-primary);
+  /* Optimizaciones móvil */
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* ==================== CONTENEDORES RESPONSIVE ==================== */
+.container,
+.wrap,
+main {
+  max-width: 100%;
+  margin: 0 auto;
+  padding-inline: var(--pad-sm);
+  transition: padding var(--transition-fast);
+}
+
+@media (min-width: 768px) {
+  .container,
+  .wrap,
+  main {
+    max-width: 900px;
+    padding-inline: var(--pad-md);
+  }
+}
+
+@media (min-width: 1024px) {
+  .container,
+  .wrap,
+  main {
+    max-width: 1100px;
+    padding-inline: var(--pad-lg, 1.5rem);
+  }
+}
+
+/* ==================== ITEM CARDS RESPONSIVE ==================== */
+.item-card {
+  border-radius: var(--radius-mobile);
+  box-shadow: var(--shadow-mobile);
+  border: 1px solid var(--border-primary);
+  background-color: var(--bg-surface);
+  padding: var(--pad-sm);
+  margin-block: 0.6rem;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.6rem 0.8rem;
+  align-items: start;
+  transition: all var(--transition-normal);
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+
+.item-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--primary-500), var(--primary-600));
+  transform: translateY(-100%);
+  transition: transform var(--transition-normal);
+}
+
+.item-card:hover::before,
+.item-card:focus::before {
+  transform: translateY(0);
+}
+
+.item-card:hover,
+.item-card:focus {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--border-secondary);
+}
+
+.item-card .title {
+  font-size: clamp(15px, 3.8vw, 18px);
+  font-weight: 650;
+  line-height: 1.2;
+  color: var(--text-primary);
+  margin: 0;
+  transition: color var(--transition-normal);
+}
+
+.item-card .qty {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: clamp(16px, 5vw, 20px);
+  justify-self: end;
+  align-self: center;
+  color: var(--text-primary);
+  transition: color var(--transition-normal);
+}
+
+/* ==================== GRILLAS RESPONSIVE ==================== */
+.grid,
+.cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+  transition: gap var(--transition-fast);
+}
+
+@media (min-width: 768px) {
+  .grid,
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-md);
+  }
+}
+
+@media (min-width: 1024px) {
+  .grid,
+  .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--spacing-lg);
+  }
+}
+
+/* ==================== BACKGROUND UNIFICADO ==================== */
+html,
+body {
+  background: var(--bg-body);
+  transition: background-color var(--transition-normal);
+}
+
+/* ==================== MODAL MEJORADO ==================== */
+.detail-modal-wrapper {
+  background: var(--modal-backdrop);
+  backdrop-filter: saturate(120%) blur(3px);
+  transition: background-color var(--transition-normal);
+}
+
+.detail-modal-card .detail-scroll {
+  max-height: 62vh;
+  overflow: auto;
+  border: 1px solid var(--border-primary);
+  border-radius: 12px;
+  background: var(--bg-surface);
+  transition: all var(--transition-normal);
+  /* Scrollbar personalizado para móvil */
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-secondary) transparent;
+}
+
+.detail-modal-card .detail-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.detail-modal-card .detail-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.detail-modal-card .detail-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--border-secondary);
+  border-radius: 3px;
+}
+
+/* ==================== OPTIMIZACIONES MÓVIL ESPECÍFICAS ==================== */
+
+/* Breakpoint pequeño - móviles */
+@media (max-width: 520px) {
+  /* Tablas responsivas */
+  .detail-modal-card table th,
+  .detail-modal-card table td {
+    padding: 0.28rem 0.32rem;
+    font-size: 11.5px;
+  }
+
+  .detail-modal-card input.qty-input {
+    width: 2.6rem;
+    min-width: 2.6rem;
+    padding: 0.32rem 0.28rem;
+    font-size: 13px;
+    background-color: var(--input-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--radius-sm);
+    transition: all var(--transition-fast);
+  }
+
+  .detail-modal-card input.qty-input:focus {
+    border-color: var(--border-focus);
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+  }
+
+  .detail-modal-card .actions .btn {
+    padding: 0.5rem 0.65rem;
+    font-size: 12.5px;
+    border-radius: var(--radius-sm);
+  }
+
+  /* Header responsivo */
+  .header-content {
+    padding: var(--pad-xs) 0;
+  }
+
+  .header-title {
+    font-size: 1.25rem;
+  }
+
+  /* KPI Cards en móvil */
+  .kpi-card {
+    padding: var(--pad-sm);
+  }
+
+  .kpi-value {
+    font-size: 1.5rem;
+  }
+
+  .kpi-title {
+    font-size: 0.75rem;
+  }
+
+  /* Navegación en móvil */
+  .drawer {
+    width: 100%;
+    max-width: 280px;
+  }
+
+  .modal-content {
+    margin: var(--pad-xs);
+    max-width: calc(100vw - 1rem);
+  }
+
+  .modal-body {
+    padding: var(--pad-sm);
+  }
+
+  /* Búsqueda en móvil */
+  .search-input {
+    padding: var(--pad-sm) var(--pad-sm) var(--pad-sm) 2.25rem;
+  }
+
+  .search-icon {
+    left: var(--pad-sm);
+    width: 1rem;
+    height: 1rem;
+  }
+
+  /* Botones en móvil */
+  .btn {
+    padding: var(--pad-xs) var(--pad-sm);
+    font-size: 0.8rem;
+    min-height: 2.5rem;
+    touch-action: manipulation;
+  }
+
+  .btn-lg {
+    padding: var(--pad-sm) var(--pad-md);
+    min-height: 3rem;
+  }
+
+  /* Segmentos en móvil */
+  .segment-control {
+    width: 100%;
+    display: flex;
+  }
+
+  .segment-option {
+    flex: 1;
+    padding: var(--pad-sm);
+    text-align: center;
+  }
+}
+
+/* ==================== BREAKPOINT MEDIO - TABLETS ==================== */
+@media (min-width: 521px) and (max-width: 767px) {
+  .container,
+  .wrap,
+  main {
+    padding-inline: var(--pad-md);
+  }
+
+  .item-card {
+    padding: var(--pad-md);
+  }
+
+  .detail-modal-card .detail-scroll {
+    max-height: 70vh;
+  }
+
+  .kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ==================== OPTIMIZACIONES TOUCH ==================== */
+@media (pointer: coarse) {
+  .btn,
+  .nav-button,
+  .segment-option,
+  .item-card,
+  .kpi-card {
+    min-height: 44px; /* Tamaño mínimo recomendado para touch */
+  }
+
+  .menu-link {
+    padding: var(--pad-sm) var(--pad-md);
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+
+  .modal-close {
+    min-width: 44px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+/* ==================== PREFER DARK SCHEME MÓVIL ==================== */
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* Ajustes específicos para móvil en modo oscuro */
+    --shadow-mobile: 0 6px 24px rgba(0, 0, 0, 0.2);
+  }
+
+  .detail-modal-wrapper {
+    background: rgba(0, 0, 0, 0.6);
+  }
+
+  .item-card:hover,
+  .item-card:focus {
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  }
+}
+
+/* ==================== LANDSCAPE EN MÓVILES ==================== */
+@media (max-width: 767px) and (orientation: landscape) {
+  .modal-content {
+    max-height: 85vh;
+  }
+
+  .detail-modal-card .detail-scroll {
+    max-height: 55vh;
+  }
+
+  .header-content {
+    padding: calc(var(--pad-xs) * 0.75) 0;
+  }
+}
+
+/* ==================== UTILIDADES MÓVILES ==================== */
+
+/* Ocultar elementos en móvil */
+.hidden-mobile {
+  @media (max-width: 767px) {
+    display: none !important;
+  }
+}
+
+/* Mostrar solo en móvil */
+.mobile-only {
+  @media (min-width: 768px) {
+    display: none !important;
+  }
+}
+
+/* Texto responsivo */
+.text-responsive {
+  font-size: clamp(0.875rem, 2.5vw, 1rem);
+}
+
+/* Espaciado responsivo */
+.padding-responsive {
+  padding: var(--pad-sm);
+}
+
+@media (min-width: 768px) {
+  .padding-responsive {
+    padding: var(--pad-md);
+  }
+}
+
+@media (min-width: 1024px) {
+  .padding-responsive {
+    padding: var(--pad-lg, 1.5rem);
+  }
+}
+
+/* ==================== PERFORMANCE MÓVIL ==================== */
+
+/* Optimización de repaint */
+.item-card,
+.kpi-card,
+.modal-content {
+  will-change: transform;
+}
+
+/* Desactivar will-change después de la transición */
+@media (prefers-reduced-motion: reduce) {
+  .item-card,
+  .kpi-card,
+  .modal-content {
+    will-change: auto;
+  }
+}
+
+/* ==================== SAFE AREAS ==================== */
+
+/* Soporte para dispositivos con notch */
+@supports (padding-top: env(safe-area-inset-top)) {
+  .header {
+    padding-top: env(safe-area-inset-top);
+  }
+
+  .drawer {
+    padding-top: env(safe-area-inset-top);
+  }
+
+  .container,
+  .wrap,
+  main {
+    padding-left: max(var(--pad-sm), env(safe-area-inset-left));
+    padding-right: max(var(--pad-sm), env(safe-area-inset-right));
+  }
+
+  @media (min-width: 768px) {
+    .container,
+    .wrap,
+    main {
+      padding-left: max(var(--pad-md), env(safe-area-inset-left));
+      padding-right: max(var(--pad-md), env(safe-area-inset-right));
+    }
+  }
+}
+
+/* ==================== ACCESIBILIDAD MÓVIL ==================== */
+
+/* Asegurar contraste adecuado en pantallas móviles */
+@media (max-width: 767px) {
+  .text-secondary {
+    color: var(--text-secondary);
+    /* Asegurar contraste mínimo */
+    filter: contrast(1.1);
+  }
+
+  .text-tertiary {
+    color: var(--text-secondary); /* Usar secondary en lugar de tertiary en móvil */
+  }
+
+  /* Focus más visible en móvil */
+  .btn:focus,
+  .form-input:focus,
+  .item-card:focus {
+    outline: 2px solid var(--primary-500);
+    outline-offset: 2px;
+  }
+}
+
+/* ==================== ANIMACIONES MÓVILES ==================== */
+
+/* Animaciones más sutiles en móvil */
+@media (max-width: 767px) {
+  .item-card:hover,
+  .kpi-card:hover {
+    transform: none; /* Desactivar transform en móvil */
+  }
+
+  .item-card::before,
+  .kpi-card::before {
+    transition: transform 0.15s ease; /* Transición más rápida */
+  }
+}
+
+/* ==================== DEBUGGING MÓVIL (Solo desarrollo) ==================== */
+/*
+@media (max-width: 520px) {
+  body::before {
+    content: 'XS: ' attr(data-breakpoint);
+    position: fixed;
+    top: 0;
+    right: 0;
+    background: red;
+    color: white;
+    padding: 4px 8px;
+    font-size: 12px;
+    z-index: 9999;
+  }
+}
+
+@media (min-width: 521px) and (max-width: 767px) {
+  body::before {
+    content: 'SM: ' attr(data-breakpoint);
+    position: fixed;
+    top: 0;
+    right: 0;
+    background: orange;
+    color: white;
+    padding: 4px 8px;
+    font-size: 12px;
+    z-index: 9999;
+  }
+}
+*/

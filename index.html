@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sistema de gestión de inventario Páez - Control de stock local y online">
+    <meta name="theme-color" content="#3b82f6">
+    <title>Inventario Páez</title>
+
+    <!-- Preload de fuentes críticas -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <!-- Estilos CSS mejorados -->
+    <link rel="stylesheet" href="src/css/styles.css">
+    <link rel="stylesheet" href="src/css/mobile.css">
+
+    <!-- Scripts críticos -->
+    <script src="src/js/color-utils.js" defer></script>
+    <script src="src/js/ui.js" defer></script>
+    <script src="src/js/app.js" defer></script>
+
+    <!-- Favicon y iconos PWA (opcionales para futuras mejoras) -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📦</text></svg>">
+</head>
+<body>
+    <!-- Header principal -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <h1 class="header-title">📦 Inventario Páez</h1>
+                <div class="header-actions">
+                    <!-- Toggle de tema -->
+                    <button 
+                        id="mode-display" 
+                        class="theme-toggle" 
+                        type="button" 
+                        title="Cambiar tema"
+                        aria-label="Alternar entre modo claro y oscuro"
+                    >
+                        <svg id="icon-mode-sun" class="theme-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                        </svg>
+                        <svg id="icon-mode-moon" class="theme-icon hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                        </svg>
+                        <span id="mode-label" class="sr-only">Modo Claro</span>
+                    </button>
+
+                    <!-- Botón de menú -->
+                    <button 
+                        id="btn-menu" 
+                        class="nav-button" 
+                        type="button"
+                        title="Abrir menú"
+                        aria-label="Abrir menú de navegación"
+                    >
+                        <svg class="theme-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenido principal -->
+    <main id="main" class="container">
+        <!-- Vista Dashboard (Principal) -->
+        <section id="dashboard-view" aria-label="Dashboard principal">
+            <!-- KPI Cards -->
+            <section class="kpi-section" aria-label="Indicadores principales">
+                <div class="kpi-grid">
+                    <div id="kpi-card-stock" class="kpi-card" role="button" tabindex="0" aria-label="Ver stock local">
+                        <div class="kpi-header">
+                            <h2 id="kpi-title-stock" class="kpi-title">Stock Local</h2>
+                            <svg class="kpi-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                            </svg>
+                        </div>
+                        <p id="kpi-total-side" class="kpi-value">—</p>
+                        <p class="kpi-description">Total de unidades disponibles</p>
+                    </div>
+
+                    <div id="kpi-card-repo" class="kpi-card" role="button" tabindex="0" aria-label="Ver artículos en reposición">
+                        <div class="kpi-header">
+                            <h2 class="kpi-title">Reposición</h2>
+                            <svg class="kpi-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                            </svg>
+                        </div>
+                        <p id="kpi-repo-side" class="kpi-value">—</p>
+                        <p class="kpi-description">Artículos pendientes</p>
+                    </div>
+
+                    <div id="kpi-card-retirados" class="kpi-card" role="button" tabindex="0" aria-label="Ver historial de retiros">
+                        <div class="kpi-header">
+                            <h2 class="kpi-title">Retirados</h2>
+                            <svg class="kpi-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                            </svg>
+                        </div>
+                        <p id="kpi-retirados" class="kpi-value">—</p>
+                        <p class="kpi-description">Total de movimientos</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Controles de búsqueda y filtros -->
+            <section class="search-section" aria-label="Búsqueda y filtros">
+                <div class="search-container">
+                    <div class="search-input-wrapper">
+                        <svg class="search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                        <input 
+                            id="searchInput" 
+                            type="search" 
+                            class="search-input" 
+                            placeholder="Buscar por nombre, código o corte..."
+                            aria-label="Buscar artículos"
+                            autocomplete="off"
+                        >
+                    </div>
+
+                    <!-- Controles de vista Local/Online -->
+                    <div class="segment-control" role="tablist" aria-label="Seleccionar vista">
+                        <button 
+                            id="seg-local" 
+                            class="segment-option active" 
+                            type="button"
+                            role="tab"
+                            aria-selected="true"
+                            aria-controls="items-panel"
+                        >
+                            🏪 Local
+                        </button>
+                        <button 
+                            id="seg-online" 
+                            class="segment-option" 
+                            type="button"
+                            role="tab"
+                            aria-selected="false"
+                            aria-controls="items-panel"
+                        >
+                            🌐 Online
+                        </button>
+                    </div>
+
+                    <!-- Filtro de reposición -->
+                    <label class="btn btn-secondary">
+                        <input id="filter-repo" type="checkbox" class="sr-only">
+                        <svg class="theme-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path>
+                        </svg>
+                        Solo reposición
+                    </label>
+                </div>
+            </section>
+
+            <!-- Lista de artículos -->
+            <section id="items-panel" class="items-section" role="tabpanel" aria-label="Lista de artículos">
+                <div id="itemsContainer" class="items-grid">
+                    <!-- Los artículos se cargan dinámicamente aquí -->
+                    <div class="loading-state" id="loading-placeholder">
+                        <div class="animate-fade-in">
+                            <p>🔄 Cargando inventario...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </section>
+
+        <!-- Vista Historial -->
+        <section id="history-view" class="hidden" aria-label="Historial de movimientos">
+            <header class="section-header">
+                <h2 class="section-title">📋 Historial de retiros</h2>
+                <p class="section-description">Consulta los movimientos registrados y revisa los detalles de cada retiro.</p>
+
+                <!-- Controles de historial -->
+                <div class="history-controls">
+                    <div class="history-filters">
+                        <!-- Filtro de fecha -->
+                        <div class="date-filter">
+                            <button class="history-date-btn btn btn-secondary" type="button" title="Filtrar por fecha">
+                                <svg class="theme-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                </svg>
+                                <span class="history-date-label">Todas las fechas</span>
+                            </button>
+                            <input type="date" class="history-date-picker hidden" aria-label="Seleccionar fecha">
+                            <div class="history-date-helper text-sm text-tertiary">
+                                Filtra los movimientos por fecha específica
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Contenido del historial -->
+            <div class="history-content">
+                <!-- Resumen del historial -->
+                <div id="history-summary" class="history-summary hidden">
+                    <!-- El resumen se genera dinámicamente -->
+                </div>
+
+                <!-- Lista de movimientos -->
+                <div class="table-container">
+                    <table class="table" aria-label="Tabla de movimientos del historial">
+                        <thead>
+                            <tr>
+                                <th scope="col">Artículo</th>
+                                <th scope="col">Detalles</th>
+                                <th scope="col">Cantidad</th>
+                                <th scope="col">Fecha y hora</th>
+                                <th scope="col">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-list">
+                            <!-- Los movimientos se cargan dinámicamente aquí -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Estado vacío -->
+                <div id="history-empty" class="empty-state">
+                    <div class="empty-content">
+                        <svg class="empty-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        <h3 class="empty-title">Sin retiros registrados</h3>
+                        <p class="empty-description">Todavía no hay movimientos para esta vista. Intentá con otro filtro.</p>
+                    </div>
+                </div>
+
+                <!-- Paginación -->
+                <nav id="history-pagination" class="pagination" aria-label="Paginación del historial">
+                    <!-- La paginación se genera dinámicamente -->
+                </nav>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal universal -->
+    <div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content">
+            <header class="modal-header">
+                <h2 id="modal-title" class="modal-title">Modal</h2>
+                <button class="modal-close" type="button" title="Cerrar" aria-label="Cerrar modal">
+                    <svg class="theme-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </header>
+            <div id="modalBody" class="modal-body">
+                <!-- El contenido del modal se carga dinámicamente -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Drawer/Menú lateral -->
+    <nav id="drawer" class="drawer hidden" aria-label="Menú principal">
+        <header class="drawer-header">
+            <h2 class="drawer-title">📦 Menú</h2>
+            <button id="btn-close-drawer" class="modal-close" type="button" title="Cerrar menú" aria-label="Cerrar menú">
+                <svg class="theme-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+        </header>
+
+        <div class="drawer-nav">
+            <a href="/" class="menu-link" data-section="home">
+                <svg class="theme-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z"></path>
+                </svg>
+                📊 Dashboard
+            </a>
+
+            <a href="add.html" class="menu-link" data-section="add">
+                <svg class="theme-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                </svg>
+                ➕ Registrar artículo
+            </a>
+
+            <a href="weekly.html" class="menu-link" data-section="weekly">
+                <svg class="theme-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                </svg>
+                📋 Lista semanal
+            </a>
+
+            <button class="menu-link" data-action="history" type="button">
+                <svg class="theme-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                📜 Historial
+            </button>
+
+            <button class="menu-link" data-action="export" type="button">
+                <svg class="theme-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+                📊 Exportar a Sheets
+            </button>
+        </div>
+    </nav>
+
+    <!-- Backdrop para modal y drawer -->
+    <div id="backdrop" class="backdrop hidden"></div>
+
+    <!-- Hidden inputs para compatibilidad con el JS original -->
+    <input type="checkbox" id="mode-toggle" class="sr-only">
+
+    <!-- Botones de acción que se referencian en el JS -->
+    <button id="btn-history" class="hidden" type="button">Historial</button>
+    <button id="btn-dashboard" class="hidden" type="button">Dashboard</button>
+
+    <!-- Container de toasts -->
+    <div id="toast-host" class="toast-host"></div>
+
+    <!-- Esquema JSON-LD para SEO (opcional) -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Inventario Páez",
+        "description": "Sistema de gestión de inventario para control de stock local y online",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "All"
+    }
+    </script>
+</body>
+</html>

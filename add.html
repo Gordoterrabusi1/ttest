@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Registrar nuevos artículos en el inventario Páez - Alta de productos con colores y talles">
+    <meta name="theme-color" content="#3b82f6">
+    <title>Registrar artículo · Inventario Páez</title>
+
+    <!-- Preload de fuentes críticas -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <!-- Estilos CSS mejorados -->
+    <link rel="stylesheet" href="src/css/styles.css">
+    <link rel="stylesheet" href="src/css/mobile.css">
+
+    <!-- Scripts críticos -->
+    <script src="src/js/color-utils.js" defer></script>
+    <script src="src/js/ui.js" defer></script>
+    <script src="src/js/add.js" defer></script>
+
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>➕</text></svg>">
+</head>
+<body>
+    <!-- Header principal -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <h1 class="header-title">➕ Registrar Artículo</h1>
+                <div class="header-actions">
+                    <!-- Toggle de tema -->
+                    <button 
+                        id="mode-display" 
+                        class="theme-toggle" 
+                        type="button" 
+                        title="Cambiar tema"
+                        aria-label="Alternar entre modo claro y oscuro"
+                    >
+                        <svg id="icon-mode-sun" class="theme-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                        </svg>
+                        <svg id="icon-mode-moon" class="theme-icon hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                        </svg>
+                        <span id="mode-label" class="sr-only">Modo Claro</span>
+                    </button>
+
+                    <!-- Botón de menú -->
+                    <button 
+                        id="btn-menu" 
+                        class="nav-button" 
+                        type="button"
+                        title="Abrir menú"
+                        aria-label="Abrir menú de navegación"
+                    >
+                        <svg class="theme-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="container">
+        <div class="add-article-container">
+            <!-- Formulario de alta -->
+            <form id="add-form" class="add-form" novalidate>
+                <!-- Step 1: Información básica -->
+                <section class="form-section" aria-labelledby="step1-title">
+                    <header class="form-section-header">
+                        <div class="form-step-badge">
+                            <span class="form-step-number" aria-hidden="true">1</span>
+                        </div>
+                        <div class="form-step-content">
+                            <h2 id="step1-title" class="form-section-title">Información básica</h2>
+                            <p class="form-section-description">Datos principales para identificar el producto.</p>
+                        </div>
+                    </header>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="name" class="form-label">
+                                Nombre del artículo <span class="required" aria-label="obligatorio">*</span>
+                            </label>
+                            <input 
+                                id="name" 
+                                name="name" 
+                                type="text" 
+                                class="form-input" 
+                                required
+                                aria-describedby="name-help"
+                                placeholder="Ej: Buzo con capucha"
+                            >
+                            <div id="name-help" class="form-help">
+                                Ingresa el nombre comercial del producto
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="code" class="form-label">
+                                Código del artículo (ART) <span class="required" aria-label="obligatorio">*</span>
+                            </label>
+                            <input 
+                                id="code" 
+                                name="code" 
+                                type="text" 
+                                class="form-input" 
+                                required
+                                aria-describedby="code-help"
+                                placeholder="Ej: 84861"
+                                pattern="[0-9A-Za-z-]+"
+                            >
+                            <div id="code-help" class="form-help">
+                                Código único identificador del producto
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="corte" class="form-label">
+                                Corte <span class="optional">(opcional)</span>
+                            </label>
+                            <input 
+                                id="corte" 
+                                name="corte" 
+                                type="text" 
+                                class="form-input" 
+                                aria-describedby="corte-help"
+                                placeholder="Ej: 6340"
+                            >
+                            <div id="corte-help" class="form-help">
+                                Número de corte o lote si aplica
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="labelInput" class="form-label">Etiqueta (sector)</label>
+                            <select id="labelInput" name="labelInput" class="form-select" aria-describedby="label-help">
+                                <option value="NUEVO">NUEVO</option>
+                                <option value="STOCK">STOCK</option>
+                                <option value="REPOSICION">REPOSICIÓN</option>
+                            </select>
+                            <div id="label-help" class="form-help">
+                                Selecciona la categoría del artículo
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="surtidos" class="form-label">
+                                Cantidad de surtidos <span class="optional">(opcional)</span>
+                            </label>
+                            <input 
+                                id="surtidos" 
+                                name="surtidos" 
+                                type="number" 
+                                class="form-input" 
+                                min="0"
+                                step="1"
+                                aria-describedby="surtidos-help"
+                                placeholder="0"
+                            >
+                            <div id="surtidos-help" class="form-help">
+                                Número de surtidos disponibles localmente
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Step 2: Configuración de variantes -->
+                <section class="form-section" aria-labelledby="step2-title">
+                    <header class="form-section-header">
+                        <div class="form-step-badge">
+                            <span class="form-step-number" aria-hidden="true">2</span>
+                        </div>
+                        <div class="form-step-content">
+                            <h2 id="step2-title" class="form-section-title">Configuración de variantes</h2>
+                            <p class="form-section-description">Indicá los colores y talles disponibles y elegí el modo de carga.</p>
+                        </div>
+                    </header>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="colours" class="form-label">
+                                Colores <span class="required" aria-label="obligatorio">*</span>
+                            </label>
+                            <input 
+                                id="colours" 
+                                name="colours" 
+                                type="text" 
+                                class="form-input" 
+                                required
+                                aria-describedby="colours-help"
+                                placeholder="Ej: Negro, Blanco, Gris"
+                            >
+                            <div id="colours-help" class="form-help">
+                                Separá cada color con una coma. Se normalizan a mayúsculas automáticamente.
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="sizes" class="form-label">
+                                Talles <span class="required" aria-label="obligatorio">*</span>
+                            </label>
+                            <input 
+                                id="sizes" 
+                                name="sizes" 
+                                type="text" 
+                                class="form-input" 
+                                required
+                                aria-describedby="sizes-help"
+                                placeholder="Ej: S, M, L, XL"
+                            >
+                            <div id="sizes-help" class="form-help">
+                                Separá cada talle con una coma
+                            </div>
+
+                            <!-- Atajos de talles -->
+                            <div class="size-shortcuts">
+                                <p class="shortcuts-label">Atajos:</p>
+                                <div class="shortcuts-buttons">
+                                    <button type="button" class="btn btn-sm" data-sizes="XS,S,M,L,XL">Ropa estándar</button>
+                                    <button type="button" class="btn btn-sm" data-sizes="36,38,40,42,44,46">Talles numéricos</button>
+                                    <button type="button" class="btn btn-sm" data-sizes="26,28,30,32,34,36,38">Jeans</button>
+                                    <button type="button" class="btn btn-sm" data-sizes="35,36,37,38,39,40,41,42">Calzado</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Modo de carga -->
+                    <div class="form-group">
+                        <fieldset class="mode-selection">
+                            <legend class="form-label">Modo de carga</legend>
+
+                            <div class="mode-options">
+                                <label class="mode-option">
+                                    <input type="radio" name="mode" value="auto" checked class="sr-only">
+                                    <div class="mode-option-content">
+                                        <div class="mode-option-header">
+                                            <svg class="mode-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                            </svg>
+                                            <h3 class="mode-title">Automático</h3>
+                                        </div>
+                                        <p class="mode-description">
+                                            Distribuye automáticamente entre Local y Online (múltiplos de 5).
+                                        </p>
+                                    </div>
+                                </label>
+
+                                <label class="mode-option">
+                                    <input type="radio" name="mode" value="manual" class="sr-only">
+                                    <div class="mode-option-content">
+                                        <div class="mode-option-header">
+                                            <svg class="mode-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path>
+                                            </svg>
+                                            <h3 class="mode-title">Manual</h3>
+                                        </div>
+                                        <p class="mode-description">
+                                            Ingresá cantidades exactas para cada canal y combinación.
+                                        </p>
+                                    </div>
+                                </label>
+                            </div>
+                        </fieldset>
+                    </div>
+                </section>
+
+                <!-- Step 3: Cantidades iniciales -->
+                <section class="form-section" aria-labelledby="step3-title">
+                    <header class="form-section-header">
+                        <div class="form-step-badge">
+                            <span class="form-step-number" aria-hidden="true">3</span>
+                        </div>
+                        <div class="form-step-content">
+                            <h2 id="step3-title" class="form-section-title">Cantidades iniciales</h2>
+                            <p class="form-section-description">Generá la tabla según el modo seleccionado y completá los valores iniciales.</p>
+                        </div>
+                    </header>
+
+                    <!-- Botón generar tabla -->
+                    <div class="form-group">
+                        <button id="generate-table" type="button" class="btn btn-primary btn-lg">
+                            <svg class="theme-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2h2a2 2 0 002-2z"></path>
+                            </svg>
+                            Generar tabla de cantidades
+                        </button>
+                        <p class="form-help">
+                            Podés editar los valores tantas veces como necesites antes de guardar.
+                        </p>
+                    </div>
+
+                    <!-- Container para las tablas generadas -->
+                    <div id="tables-container" class="tables-container">
+                        <!-- Las tablas se generan dinámicamente aquí -->
+                        <div class="empty-state">
+                            <svg class="empty-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2-2v10a2 2 0 002 2h2a2 2 0 002-2z"></path>
+                            </svg>
+                            <h3 class="empty-title">Sin tabla generada</h3>
+                            <p class="empty-description">Usá "Generar tabla" para crear las combinaciones de color y talle.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Acciones del formulario -->
+                <footer class="form-actions">
+                    <div class="form-actions-group">
+                        <button type="button" id="clear-form" class="btn btn-secondary">
+                            <svg class="theme-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                            </svg>
+                            Limpiar formulario
+                        </button>
+
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <svg class="theme-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            Guardar Artículo
+                        </button>
+                    </div>
+                </footer>
+            </form>
+        </div>
+    </main>
+
+    <!-- Drawer/Menú lateral -->
+    <nav id="drawer" class="drawer hidden" aria-label="Menú principal">
+        <header class="drawer-header">
+            <h2 class="drawer-title">📦 Menú</h2>
+            <button id="btn-close-drawer" class="modal-close" type="button" title="Cerrar menú" aria-label="Cerrar menú">
+                <svg class="theme-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+        </header>
+
+        <div class="drawer-nav">
+            <a href="/" class="menu-link" data-section="home">
+                <svg class="theme-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z"></path>
+                </svg>
+                📊 Dashboard
+            </a>
+
+            <a href="add.html" class="menu-link menu-link-active" data-section="add" aria-current="page">
+                <svg class="theme-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                </svg>
+                ➕ Registrar artículo
+            </a>
+
+            <a href="weekly.html" class="menu-link" data-section="weekly">
+                <svg class="theme-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                </svg>
+                📋 Lista semanal
+            </a>
+
+            <button class="menu-link" data-action="history" type="button">
+                <svg class="theme-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                📜 Historial
+            </button>
+
+            <button class="menu-link" data-action="export" type="button">
+                <svg class="theme-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+                📊 Exportar a Sheets
+            </button>
+        </div>
+    </nav>
+
+    <!-- Backdrop para drawer -->
+    <div id="backdrop" class="backdrop hidden"></div>
+
+    <!-- Hidden inputs para compatibilidad con el JS original -->
+    <input type="checkbox" id="mode-toggle" class="sr-only">
+
+    <!-- Container de toasts -->
+    <div id="toast-host" class="toast-host"></div>
+
+    <!-- Esquema JSON-LD para SEO -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Inventario Páez - Registrar Artículo",
+        "description": "Formulario para registrar nuevos artículos en el sistema de inventario",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "All"
+    }
+    </script>
+
+    <style>
+    /* Estilos específicos para el formulario de alta */
+    .add-article-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: var(--spacing-xl) 0;
+    }
+
+    .add-form {
+        background: var(--bg-surface);
+        border-radius: var(--radius-xl);
+        border: 1px solid var(--border-primary);
+        overflow: hidden;
+        box-shadow: var(--shadow-lg);
+    }
+
+    .form-section {
+        padding: var(--spacing-xl);
+        border-bottom: 1px solid var(--border-primary);
+    }
+
+    .form-section:last-child {
+        border-bottom: none;
+    }
+
+    .form-section-header {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--spacing-lg);
+        margin-bottom: var(--spacing-xl);
+    }
+
+    .form-step-badge {
+        background: var(--primary-100);
+        color: var(--primary-700);
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        font-weight: 700;
+        font-size: 1.125rem;
+    }
+
+    .dark .form-step-badge {
+        background: rgba(59, 130, 246, 0.2);
+        color: var(--primary-400);
+    }
+
+    .form-step-content {
+        flex: 1;
+    }
+
+    .form-section-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin: 0 0 var(--spacing-sm) 0;
+        line-height: 1.3;
+    }
+
+    .form-section-description {
+        color: var(--text-secondary);
+        margin: 0;
+        line-height: 1.5;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: var(--spacing-lg);
+    }
+
+    @media (min-width: 768px) {
+        .form-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    .form-help {
+        font-size: 0.875rem;
+        color: var(--text-tertiary);
+        margin-top: var(--spacing-sm);
+    }
+
+    .required {
+        color: var(--error-500);
+    }
+
+    .optional {
+        color: var(--text-tertiary);
+        font-weight: normal;
+    }
+
+    /* Selección de modo */
+    .mode-selection {
+        border: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .mode-options {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: var(--spacing-md);
+        margin-top: var(--spacing-md);
+    }
+
+    @media (min-width: 768px) {
+        .mode-options {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    .mode-option {
+        cursor: pointer;
+        border-radius: var(--radius-lg);
+        border: 2px solid var(--border-primary);
+        transition: all var(--transition-fast);
+        overflow: hidden;
+    }
+
+    .mode-option:hover {
+        border-color: var(--border-secondary);
+    }
+
+    .mode-option input:checked + .mode-option-content {
+        background: var(--primary-50);
+        border-color: var(--primary-500);
+    }
+
+    .dark .mode-option input:checked + .mode-option-content {
+        background: rgba(59, 130, 246, 0.1);
+    }
+
+    .mode-option-content {
+        padding: var(--spacing-lg);
+        background: var(--bg-surface);
+        transition: all var(--transition-fast);
+    }
+
+    .mode-option-header {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-sm);
+        margin-bottom: var(--spacing-sm);
+    }
+
+    .mode-icon {
+        width: 1.25rem;
+        height: 1.25rem;
+        color: var(--primary-500);
+    }
+
+    .mode-title {
+        font-size: 1rem;
+        font-weight: 600;
+        margin: 0;
+        color: var(--text-primary);
+    }
+
+    .mode-description {
+        margin: 0;
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        line-height: 1.5;
+    }
+
+    /* Atajos de talles */
+    .size-shortcuts {
+        margin-top: var(--spacing-md);
+        padding: var(--spacing-md);
+        background: var(--bg-surface-secondary);
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-primary);
+    }
+
+    .shortcuts-label {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin: 0 0 var(--spacing-sm) 0;
+    }
+
+    .shortcuts-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--spacing-sm);
+    }
+
+    /* Container de tablas */
+    .tables-container {
+        margin-top: var(--spacing-lg);
+        min-height: 200px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: var(--spacing-xl);
+        color: var(--text-tertiary);
+    }
+
+    .empty-icon {
+        width: 3rem;
+        height: 3rem;
+        margin: 0 auto var(--spacing-md) auto;
+        opacity: 0.5;
+    }
+
+    .empty-title {
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin: 0 0 var(--spacing-sm) 0;
+    }
+
+    .empty-description {
+        margin: 0;
+        font-size: 0.875rem;
+    }
+
+    /* Acciones del formulario */
+    .form-actions {
+        padding: var(--spacing-xl);
+        background: var(--bg-surface-secondary);
+        border-top: 1px solid var(--border-primary);
+    }
+
+    .form-actions-group {
+        display: flex;
+        gap: var(--spacing-md);
+        justify-content: flex-end;
+        flex-wrap: wrap;
+    }
+
+    @media (max-width: 640px) {
+        .form-actions-group {
+            flex-direction: column;
+        }
+
+        .form-actions-group .btn {
+            width: 100%;
+        }
+    }
+    </style>
+</body>
+</html>
