@@ -692,15 +692,22 @@ body.theme-light .pill { background:#fff7ed; color:#9a3412; border-color:#fdba74
 
 /* Modal en tema oscuro conservando contenido blanco de overlays */
 /* Modal adaptado a sistema de tema actual */
-.modal-content { 
-  background: #ffffff; 
-  color: #0f172a; 
+/* --- el contenedor intermedio del modal no debe aportar color ni borde --- */
+.modal-content {
+  background: transparent !important;   /* sin color → desaparece el “borde”   */
+  color: inherit !important;
+  padding: 0 !important;                /* quita el relleno extra              */
+  border: none !important;
+  box-shadow: none !important;
 }
 
-.dark .modal-content { 
-  background: #0b2035; 
-  color: #e2e8f0; 
+.dark .modal-content,
+html.dark .modal-content {
+  background: transparent !important;   /* idem modo oscuro                    */
+  border: none !important;
+  box-shadow: none !important;
 }
+
 
 .details-section h3 { 
   color: #475569; 
