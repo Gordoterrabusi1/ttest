@@ -762,7 +762,7 @@ async function saveItemChanges(itemId) {
   // Recolectar cantidades
   const collect = (side) => {
     const out = {};
-    ELS.modalBody.querySelectorAll(`.qty-input[data-side="${side}"]`).forEach(inp => {
+    ELS.modalBody.querySelectorAll(`.modal-qty-input[data-side="${side}"]`).forEach(inp => {
       const c = inp.dataset.colour;
       const s = inp.dataset.size;
       const v = Math.max(0, Math.floor(+inp.value || 0));
@@ -775,7 +775,7 @@ async function saveItemChanges(itemId) {
   const payload = {
     local:  collect('local'),
     online: collect('online'),
-    surtidos_local: Math.max(0, Math.floor(+byId('surtidos-local')?.value || 0))
+    surtidos_local: Math.max(0, Math.floor(+(ELS.modalBody.querySelector('#surtidos-local')?.value) || 0))
   };
 
   const res = await fetch(`/api/items/${encodeURIComponent(itemId)}`, {
@@ -789,6 +789,7 @@ async function saveItemChanges(itemId) {
   ELS.modal.classList.add('hidden');
   await loadDashboard();
 }
+
 
 /* Eliminar artículo */
 async function deleteItem(itemId) {
