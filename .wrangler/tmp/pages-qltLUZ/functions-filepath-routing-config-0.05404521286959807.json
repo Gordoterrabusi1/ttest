@@ -1,0 +1,141 @@
+{
+  "routes": [
+    {
+      "routePath": "/api/items/:id/withdraw",
+      "mountPath": "/api/items/:id/withdraw",
+      "method": "POST",
+      "module": [
+        "api/items/[id]/withdraw/index.js:onRequestPost"
+      ]
+    },
+    {
+      "routePath": "/api/export/sheets",
+      "mountPath": "/api/export",
+      "method": "GET",
+      "module": [
+        "api/export/sheets.js:onRequestGet"
+      ]
+    },
+    {
+      "routePath": "/api/export/sheets",
+      "mountPath": "/api/export",
+      "method": "POST",
+      "module": [
+        "api/export/sheets.js:onRequestPost"
+      ]
+    },
+    {
+      "routePath": "/api/history/summary",
+      "mountPath": "/api/history",
+      "method": "GET",
+      "module": [
+        "api/history/summary.js:onRequestGet"
+      ]
+    },
+    {
+      "routePath": "/api/items/lookup",
+      "mountPath": "/api/items",
+      "method": "GET",
+      "module": [
+        "api/items/lookup.js:onRequestGet"
+      ]
+    },
+    {
+      "routePath": "/api/history/:id",
+      "mountPath": "/api/history",
+      "method": "DELETE",
+      "module": [
+        "api/history/[id].js:onRequestDelete"
+      ]
+    },
+    {
+      "routePath": "/api/history/:id",
+      "mountPath": "/api/history",
+      "method": "GET",
+      "module": [
+        "api/history/[id].js:onRequestGet"
+      ]
+    },
+    {
+      "routePath": "/api/items/:id",
+      "mountPath": "/api/items/:id",
+      "method": "DELETE",
+      "module": [
+        "api/items/[id]/index.js:onRequestDelete"
+      ]
+    },
+    {
+      "routePath": "/api/items/:id",
+      "mountPath": "/api/items/:id",
+      "method": "GET",
+      "module": [
+        "api/items/[id]/index.js:onRequestGet"
+      ]
+    },
+    {
+      "routePath": "/api/items/:id",
+      "mountPath": "/api/items/:id",
+      "method": "PUT",
+      "module": [
+        "api/items/[id]/index.js:onRequestPut"
+      ]
+    },
+    {
+      "routePath": "/api/weekly/:id",
+      "mountPath": "/api/weekly",
+      "method": "DELETE",
+      "module": [
+        "api/weekly/[id].js:onRequestDelete"
+      ]
+    },
+    {
+      "routePath": "/api/weekly/:id",
+      "mountPath": "/api/weekly",
+      "method": "PUT",
+      "module": [
+        "api/weekly/[id].js:onRequestPut"
+      ]
+    },
+    {
+      "routePath": "/api/history",
+      "mountPath": "/api/history",
+      "method": "GET",
+      "module": [
+        "api/history/index.js:onRequestGet"
+      ]
+    },
+    {
+      "routePath": "/api/items",
+      "mountPath": "/api/items",
+      "method": "GET",
+      "module": [
+        "api/items/index.js:onRequestGet"
+      ]
+    },
+    {
+      "routePath": "/api/items",
+      "mountPath": "/api/items",
+      "method": "POST",
+      "module": [
+        "api/items/index.js:onRequestPost"
+      ]
+    },
+    {
+      "routePath": "/api/weekly",
+      "mountPath": "/api/weekly",
+      "method": "GET",
+      "module": [
+        "api/weekly/index.js:onRequestGet"
+      ]
+    },
+    {
+      "routePath": "/api/weekly",
+      "mountPath": "/api/weekly",
+      "method": "POST",
+      "module": [
+        "api/weekly/index.js:onRequestPost"
+      ]
+    }
+  ],
+  "baseURL": "/"
+}
